@@ -1,0 +1,13 @@
+file_format: "1"
+id: two_twins
+name: two_twins
+type: shield
+url: https://github.com/Y-o-D/zmk-config-mousetest
+requires: [pro_micro]
+features:
+  - keys
+  - pointer
+siblings:
+  - tt_left
+  - tt_right
+  

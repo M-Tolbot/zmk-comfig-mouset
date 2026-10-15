@@ -1,0 +1,81 @@
+#include "tt.dtsi"
+
+&default_transform {
+    col-offset = <4>;
+                               };
+
+&default_kscan {
+        col-gpios
+            = <&pro_micro 15 GPIO_ACTIVE_HIGH>,
+              <&pro_micro 18 GPIO_ACTIVE_HIGH>,
+              <&pro_micro 19 GPIO_ACTIVE_HIGH>,
+              <&pro_micro 20 GPIO_ACTIVE_HIGH>; 
+                              };
+
+
+/{
+	s_encoder: s_encoder {
+		compatible = "alps,ec11";
+    status = "okay";
+		a-gpios = <&pro_micro 16 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+		b-gpios = <&pro_micro 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+		steps = <48>;
+	};
+	sensors: sensors {
+		compatible = "zmk,keymap-sensors";
+		status = "okay";
+		sensors = <&s_encoder>;
+		triggers-per-rotation = <12>;
+	};
+};
+
+&pinctrl {
+	spi2_default: spi2_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0,20)>,
+			<NRF_PSEL(SPIM_MOSI, 0, 22)>,
+			<NRF_PSEL(SPIM_MISO, 0, 24)>;
+		};
+	};
+	spi2_sleep: spi2_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 20)>,
+			<NRF_PSEL(SPIM_MOSI, 0, 22)>,
+			<NRF_PSEL(SPIM_MISO, 0, 24)>;
+			low-power-enable;
+		};
+	};
+};
+
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+&spi2 {
+	compatible = "nordic,nrf-spim";
+  status = "okay";
+	pinctrl-0 = <&spi2_default>;
+	pinctrl-1 = <&spi2_sleep>;
+	pinctrl-names = "default", "sleep";
+	cs-gpios = <&gpio0 8 GPIO_ACTIVE_LOW>;
+
+	pd0: pd@0 {
+		compatible = "pixart,paw3395";
+	  status = "okay";
+		label = "MOU0";
+		reg = <0>;
+		spi-max-frequency = <4000000>;
+
+		// paw3395 driver parameters
+		irq-gpios = <&gpio0 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		cpi = <3000>;
+		evt-type = <INPUT_EV_REL>;
+		x-input-code = <INPUT_REL_X>;
+		y-input-code = <INPUT_REL_Y>;
+	};
+};
+
+/ {
+  mouse_input_listener {
+    compatible = "zmk,input-listener";
+    device = <&pd0>;
+  };
+};

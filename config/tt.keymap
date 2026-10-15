@@ -1,0 +1,399 @@
+/*
+ * Copyright (c) 2020 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <behaviors/mouse_keys.dtsi>
+#include <behaviors/mouse_key_press.dtsi>
+#include <dt-bindings/zmk/mouse.h>
+#include <dt-bindings/zmk/input_transform.h>
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/pointing.h>
+
+#define DEF 0
+#define UNL 1
+#define LHB 2
+#define MSC 3
+
+/ {
+    xy_scaler: xy_scaler {
+        compatible = "zmk,input-processor-scaler";
+        #input-processor-cells = <2>;
+        type = <INPUT_EV_REL>;
+        codes = <INPUT_REL_X>, <INPUT_REL_Y>;
+
+        track-remainders;
+    };
+
+    x_scaler: x_scaler {
+        compatible = "zmk,input-processor-scaler";
+        #input-processor-cells = <2>;
+        type = <INPUT_EV_REL>;
+        codes = <INPUT_REL_X>;
+    };
+
+    to_wheel: to_wheel {
+        compatible = "zmk,input-processor-code-mapper";
+        #input-processor-cells = <0>;
+        type = <INPUT_EV_REL>;
+        map = <INPUT_REL_X INPUT_REL_MISC>, <INPUT_REL_Y INPUT_REL_WHEEL>;
+    };
+
+    behaviors {
+        ec_s: mouse_scroll {
+            compatible = "zmk,behavior-input-two-axis";
+            #binding-cells = <1>;
+            trigger-period-ms = <12>; // slow down for OTA, default is 3ms
+            x-input-code = <INPUT_REL_HWHEEL>;
+            y-input-code = <INPUT_REL_WHEEL>;
+            time-to-max-speed-ms = <177>;
+            acceleration-exponent = <0>;
+        };
+
+        rot_enc: sensor_rotate {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&ec_s MOVE_Y(-37)>, <&ec_s MOVE_Y(37)>;
+
+            tap-ms = <65>;
+        };
+
+        HM_to: HM_to {
+            compatible = "zmk,behavior-hold-tap";
+            label = "HM_TO";
+            bindings = <&mo>, <&to>;
+
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            quick-tap-ms = <170>;
+            flavor = "tap-preferred";
+        };
+
+        HM_mo: HM_mo {
+            compatible = "zmk,behavior-hold-tap";
+            label = "HM_MO";
+            bindings = <&mo>, <&kp>;
+
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            quick-tap-ms = <170>;
+        };
+
+        HM_kp: HM_kp {
+            compatible = "zmk,behavior-hold-tap";
+            label = "HM_KP";
+            bindings = <&kp>, <&kp>;
+
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            quick-tap-ms = <170>;
+            flavor = "balanced";
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+
+        L_ESC {
+            bindings = <&kp ESC>;
+            key-positions = <0 1>;
+        };
+
+        L_Tab {
+            bindings = <&kp TAB>;
+            key-positions = <8 9>;
+        };
+
+        CapsLock {
+            bindings = <&kp CAPSLOCK>;
+            key-positions = <16 17>;
+        };
+
+        R_to_Layer_0 {
+            bindings = <&to 0>;
+            key-positions = <29 30>;
+        };
+
+        R_to_Layer_1 {
+            bindings = <&to 1>;
+            key-positions = <31 30>;
+        };
+
+        R_ESC {
+            bindings = <&kp ESC>;
+            key-positions = <4 5>;
+        };
+
+        R_Tab {
+            bindings = <&kp TAB>;
+            key-positions = <12 13>;
+        };
+
+        NP0 {
+            bindings = <&kp KP_NUMBER_0>;
+            key-positions = <20 21>;
+        };
+
+        R_Delete {
+            bindings = <&kp DELETE>;
+            key-positions = <5 6>;
+        };
+
+        R_Backspace {
+            bindings = <&kp BACKSPACE>;
+            key-positions = <13 14>;
+        };
+
+        R_Enter {
+            bindings = <&kp ENTER>;
+            key-positions = <21 22>;
+        };
+
+        Tilde {
+            bindings = <&kp TILDE>;
+            key-positions = <4 5 6>;
+        };
+
+        Minus {
+            bindings = <&kp MINUS>;
+            key-positions = <12 13 14>;
+        };
+
+        Underscore {
+            bindings = <&kp UNDERSCORE>;
+            key-positions = <20 21 22>;
+        };
+
+        QuestionMark {
+            bindings = <&kp QUESTION>;
+            key-positions = <4 12 20>;
+        };
+
+        Exclamation {
+            bindings = <&kp EXCLAMATION>;
+            key-positions = <5 13 21>;
+        };
+
+        Pipe {
+            bindings = <&kp PIPE>;
+            key-positions = <6 14 22>;
+        };
+
+        Slash {
+            bindings = <&kp SLASH>;
+            key-positions = <6 13 20>;
+        };
+
+        BackSlash {
+            bindings = <&kp BACKSLASH>;
+            key-positions = <4 13 22>;
+        };
+
+        L_Parenthesis {
+            bindings = <&kp LEFT_PARENTHESIS>;
+            key-positions = <4 12>;
+        };
+
+        L_Bracket {
+            bindings = <&kp LEFT_BRACKET>;
+            key-positions = <5 13>;
+        };
+
+        R_Bracket {
+            bindings = <&kp RIGHT_BRACKET>;
+            key-positions = <6 14>;
+        };
+
+        R_Parenthesis {
+            bindings = <&kp RIGHT_PARENTHESIS>;
+            key-positions = <7 15>;
+        };
+
+        Grave {
+            bindings = <&kp GRAVE>;
+            key-positions = <12 20>;
+        };
+
+        Singe_Quote {
+            bindings = <&kp SINGLE_QUOTE>;
+            key-positions = <13 21>;
+        };
+
+        Duble_Quotes {
+            bindings = <&kp DOUBLE_QUOTES>;
+            key-positions = <14 22>;
+        };
+
+        At_Sign {
+            bindings = <&kp AT_SIGN>;
+            key-positions = <4 12 5 13>;
+        };
+
+        Ampersand {
+            bindings = <&kp AMPERSAND>;
+            key-positions = <12 20 13 21>;
+        };
+
+        Dollar {
+            bindings = <&kp DOLLAR>;
+            key-positions = <6 14 7 15>;
+        };
+
+        Percent {
+            bindings = <&kp PERCENT>;
+            key-positions = <13 21 14 22>;
+        };
+
+        Hash {
+            bindings = <&kp HASH>;
+            key-positions = <4 20 6 22>;
+        };
+
+        Plus {
+            bindings = <&kp PLUS>;
+            key-positions = <4 6>;
+        };
+
+        Language_Switch {
+            bindings = <&kp LA(LEFT_SHIFT)>;
+            key-positions = <12 14>;
+        };
+
+        Asterisk_Star {
+            bindings = <&kp ASTERISK>;
+            key-positions = <20 22>;
+        };
+
+        Equal {
+            bindings = <&kp EQUAL>;
+            key-positions = <4 20>;
+        };
+
+        Semicolon {
+            bindings = <&kp SEMICOLON>;
+            key-positions = <5 21>;
+        };
+
+        Colon {
+            bindings = <&kp COLON>;
+            key-positions = <6 22>;
+        };
+
+        Caret {
+            bindings = <&kp CARET>;
+            key-positions = <12 5 14>;
+        };
+
+        L_Space {
+            bindings = <&kp SPACE>;
+            key-positions = <9 10>;
+        };
+
+        L_Comma {
+            bindings = <&kp COMMA>;
+            key-positions = <1 2>;
+        };
+
+        L_Dot {
+            bindings = <&kp PERIOD>;
+            key-positions = <17 18>;
+        };
+
+        L_Delete {
+            bindings = <&kp DELETE>;
+            key-positions = <2 3>;
+        };
+
+        L_BackSpace {
+            bindings = <&kp BACKSPACE>;
+            key-positions = <10 11>;
+        };
+
+        L_Enter {
+            bindings = <&kp ENTER>;
+            key-positions = <18 19>;
+        };
+
+        L_Language_Switch {
+            bindings = <&kp LA(LEFT_SHIFT)>;
+            key-positions = <8 11>;
+        };
+
+        L_To_Layer_0 {
+            bindings = <&to 0>;
+            key-positions = <1 11>;
+        };
+
+        L_To_Layer_1 {
+            bindings = <&to 1>;
+            key-positions = <9 11>;
+        };
+
+        L_To_Layer_2 {
+            bindings = <&to 2>;
+            key-positions = <17 11>;
+        };
+
+        R_Alt+Tab {
+            bindings = <&kp LA(TAB)>;
+            key-positions = <4 5 14>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        default_layer {
+            // ------------------------------------------------------------------------------------------------------------
+            // |  Q  |  W  |  E  |  R  |  U  |  I  |  O  |  P  |
+            // |  A  |  S  |  D  |  F  |  J  |  K  |  L  |  *  |
+            // |  Z  |  X  |  C  |  V  |  M  |  ,  |  .  |  *  |
+            // |  *  |  T  |  B  |  G  |  *  |  Y  |  H  |  N  |
+
+            bindings = <
+  &HM_kp LEFT_WIN Q  &kp W                &kp E              &kp R           &HM_kp RIGHT_ALT U  &kp I      &HM_kp RIGHT_CONTROL O  &HM_kp RIGHT_WIN P
+  &kp A              &kp S                &kp D              &kp F           &kp J               &kp K      &kp L                   &HM_mo 2 SEMICOLON
+  &kp Z              &kp X                &kp C              &kp V           &kp M               &kp COMMA  &kp DOT                 &HM_kp RIGHT_SHIFT SPACE
+  &HM_to 1 0         &HM_kp LEFT_SHIFT T  &HM_kp LEFT_ALT B  &HM_kp LCTRL G  &mo 3               &kp Y      &kp H                   &kp N
+            >;
+
+            sensor-bindings = <&rot_enc>;
+        };
+
+        layer_1 {
+            bindings = <
+  &kp PERIOD  &kp N7          &kp N8        &kp N9     &HM_kp RIGHT_ALT RIGHT_ALT  &kp UP_ARROW    &HM_kp RCTRL RCTRL  &trans
+  &kp N0      &kp N4          &kp N5        &kp N6     &kp LEFT_ARROW              &kp DOWN_ARROW  &kp RIGHT_ARROW     &mo 2
+  &kp SLASH   &kp N1          &kp N2        &kp N3     &kp LC(X)                   &kp LC(C)       &kp LC(V)           &HM_kp RIGHT_SHIFT SPACE
+  &HM_to 1 0  &kp LEFT_SHIFT  &kp LEFT_ALT  &kp LCTRL  &mo 3                       &mkp LCLK       &mkp RCLK           &mkp MCLK
+            >;
+
+            sensor-bindings = <&rot_enc>;
+        };
+
+        layer_2 {
+            bindings = <
+  &kp F1      &kp F2          &kp F3        &kp F4     &HM_kp RIGHT_ALT KP_NUMBER_7  &kp KP_NUMBER_8  &HM_kp RCTRL KP_NUMBER_9  &trans
+  &kp F5      &kp F6          &kp F7        &kp F8     &kp KP_NUMBER_4               &kp KP_NUMBER_5  &kp KP_NUMBER_6           &trans
+  &kp F9      &kp F10         &kp F11       &kp F12    &kp KP_NUMBER_1               &kp KP_NUMBER_2  &kp KP_NUMBER_3           &HM_kp RIGHT_SHIFT SPACE
+  &HM_to 1 0  &kp LEFT_SHIFT  &kp LEFT_ALT  &kp LCTRL  &mo 3                         &mkp LCLK        &mkp RCLK                 &mkp MCLK
+            >;
+
+            sensor-bindings = <&rot_enc>;
+        };
+
+        layer_3 {
+            bindings = <
+  &trans  &trans  &trans  &kp PSCRN  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2    &bt BT_CLR_ALL
+  &trans  &trans  &trans  &trans     &bt BT_SEL 3  &bt BT_SEL 4  &studio_unlock  &mo 2
+  &trans  &trans  &trans  &trans     &bt BT_PRV    &bt BT_CLR    &bt BT_NXT      &HM_kp RIGHT_SHIFT SPACE
+  &to 0   &trans  &trans  &trans     &trans        &mkp LCLK     &mkp RCLK       &mkp MCLK
+            >;
+
+            sensor-bindings = <&rot_enc>;
+        };
+    };
+};
