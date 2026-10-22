@@ -63,6 +63,6 @@ The 3D design models for this project are licensed under the **CERN Open Hardwar
 
 Please note that this license applies specifically to the original 3D models provided in this repository. It does not cover the standard third-party hardware components or modules used in the build.
 
-See the [LICENSE](LICENSE) file for details.
+See the [LICENSE](LICENSE) file for details. 
 
 
